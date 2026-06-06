@@ -1,5 +1,7 @@
 # amp-sim
 
+[![CI](https://github.com/defo-wd/amp-sim/actions/workflows/ci.yml/badge.svg)](https://github.com/defo-wd/amp-sim/actions/workflows/ci.yml)
+
 5150-inspired amp simulator — Phase 1 prototype (Python).
 
 ## Signal chain
