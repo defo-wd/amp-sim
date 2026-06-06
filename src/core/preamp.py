@@ -79,9 +79,6 @@ class Preamp:
         x = x * drive2
         x = np.tanh(x * 0.7)
 
-        # Output attenuator back to sane level
-        x = x / (drive1 * drive2) * 8.0
-
         return x
 
     def _clean_channel(self, x: np.ndarray, gain: float) -> np.ndarray:

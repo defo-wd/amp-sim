@@ -80,15 +80,15 @@ class Tonestack:
         gain = 10 ** (db / 40)
         sos = signal.butter(2, freq, btype="low", fs=self.sample_rate, output="sos")
         low = signal.sosfilt(sos, x)
-        high = x - signal.sosfilt(sos, x)
-        return low * gain + high / gain
+        high = x - low
+        return low * gain + high
 
     def _high_shelf(self, x: np.ndarray, freq: float, db: float) -> np.ndarray:
         gain = 10 ** (db / 40)
         sos = signal.butter(2, freq, btype="high", fs=self.sample_rate, output="sos")
         high = signal.sosfilt(sos, x)
         low = x - high
-        return high * gain + low / gain
+        return high * gain + low
 
     def _peak(
         self, x: np.ndarray, freq: float, db: float, q: float = 1.0

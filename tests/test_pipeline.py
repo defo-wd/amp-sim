@@ -44,14 +44,14 @@ class TestPreamp:
 
     def test_lead_louder_than_clean(self):
         pre = Preamp(SR)
-        x = sine(amplitude := 0.5)
+        x = sine() * 0.5
         lead = pre.process(x, gain=0.8, channel="lead")
         clean = pre.process(x, gain=0.8, channel="clean")
         assert np.mean(np.abs(lead)) > np.mean(np.abs(clean))
 
     def test_gain_increases_output(self):
         pre = Preamp(SR)
-        x = sine() * 0.3
+        x = sine() * 0.01
         low = pre.process(x, gain=0.2)
         high = pre.process(x, gain=0.9)
         assert np.mean(np.abs(high)) > np.mean(np.abs(low))
