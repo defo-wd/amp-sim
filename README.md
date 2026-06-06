@@ -2,70 +2,133 @@
 
 [![CI](https://github.com/defo-wd/amp-sim/actions/workflows/ci.yml/badge.svg)](https://github.com/defo-wd/amp-sim/actions/workflows/ci.yml)
 
-5150-inspired amp simulator — Phase 1 prototype (Python).
+5150インスパイアのギターアンプシミュレーター。
 
-## Signal chain
+## 開発フェーズ
+
+| フェーズ | 内容 | 状態 |
+|---|---|---|
+| Phase 1 | Pythonプロトタイプ（音色方向の確認） | ✅ 完了 |
+| Phase 2 | FaustによるDSPコア書き直し + C++自動生成 | 🚧 進行中 |
+| Phase 3 | JUCEラッパー → VST3 / AUプラグイン | 📋 予定 |
+| Phase 4 | UI実装（2ノブモード＋プリセットブラウザ） | 📋 予定 |
+
+## シグナルチェーン
 
 ```
-Dry guitar WAV
-  → Preamp      (gain staging, asymmetric waveshaping, 12AX7 character)
-  → Tonestack   (Bass / Mid / Treble — 5150 circuit constants)
-  → Cabinet     (IR convolution — synthetic 4x12 / Vintage 30)
-  → Output WAV
+ドライギター WAV
+  → プリアンプ    (ゲインステージ、非対称ウェーブシェイピング、12AX7キャラクター)
+  → トーンスタック (Bass / Mid / Treble — 5150回路定数ベース)
+  → キャビネット  (IRコンボリューション — 合成4x12 / Vintage 30)
+  → ウェットギター WAV
 ```
 
-## Quick start
+## クイックスタート
 
 ```bash
-# Install dependencies
+# 依存パッケージのインストール
 pip install -r requirements.txt
 
-# Run with default BZ Lead preset
+# デフォルトプリセット（BZ Lead）で処理
 python -m src.main dry_guitar.wav wet_guitar.wav
 
-# Custom parameters
+# パラメーターを直接指定
 python -m src.main dry_guitar.wav wet_guitar.wav \
   --gain 0.9 --mid 0.2 --presence 0.8 --channel lead
 
-# Use a real cabinet IR
+# 実キャビネットIRを使用
 python -m src.main dry_guitar.wav wet_guitar.wav \
-  --ir path/to/your_cabinet.wav
+  --ir ir/your_cabinet.wav
 
-# Run tests
+# テスト実行
 pytest tests/
 ```
 
-## Presets
+## プリセット
 
-| File | Description |
+| ファイル | 説明 |
 |---|---|
-| `src/presets/bz_lead.json` | B'z / Matsumoto-inspired lead — high gain, scooped mids, cranked presence |
+| `src/presets/bz_lead.json` | B'z / 松本インスパイアのリードトーン — ハイゲイン、スクープドミッド、プレゼンス強め |
 
-### Preset parameters
+### プリセットパラメーター
 
-| Key | Range | Description |
+| キー | 範囲 | 説明 |
 |---|---|---|
-| `channel` | `lead` / `clean` | Amp channel |
-| `gain` | 0.0 – 1.0 | Preamp gain |
-| `bass` | 0.0 – 1.0 | Low shelf at 100 Hz |
-| `mid` | 0.0 – 1.0 | Peaking EQ at 500 Hz (5150: scooped at noon) |
-| `treble` | 0.0 – 1.0 | High shelf at 3 kHz |
-| `presence` | 0.0 – 1.0 | High shelf at 4 kHz (post-preamp) |
-| `volume` | 0.0 – 1.0 | Output level |
+| `channel` | `lead` / `clean` | アンプチャンネル |
+| `gain` | 0.0 – 1.0 | プリアンプゲイン |
+| `bass` | 0.0 – 1.0 | ローシェルフ（100 Hz） |
+| `mid` | 0.0 – 1.0 | ピーキングEQ（500 Hz、5150はノーン位置でスクープ） |
+| `treble` | 0.0 – 1.0 | ハイシェルフ（3 kHz） |
+| `presence` | 0.0 – 1.0 | ハイシェルフ（4 kHz、プリアンプ後段） |
+| `volume` | 0.0 – 1.0 | 出力レベル |
 
-## Using a real IR
+## キャビネットIRの使い方
 
-Drop any mono/stereo 44.1 kHz WAV IR into the `ir/` directory and pass it with `--ir`:
+44.1 kHz のモノ/ステレオ WAV ファイルを `ir/` ディレクトリに置き、`--ir` で指定：
 
 ```bash
 python -m src.main input.wav output.wav --ir ir/my_cab.wav
 ```
 
-Free IR packs: Celestion Plus, OwnHammer, LRS Free Pack.
+無料IRパック: Celestion Plus、OwnHammer、LRS Free Pack
 
-## Roadmap
+## ディレクトリ構成
 
-- [ ] Phase 1 (now): Python prototype — verify tone direction
-- [ ] Phase 2: Port DSP core to Faust (auto-generated C++)
-- [ ] Phase 3: JUCE wrapper → VST3 / AU plugin
-- [ ] Phase 4: Simple UI (2-knob mode + preset browser)
+```
+amp-sim/
+├── src/
+│   ├── core/
+│   │   ├── preamp.py     # 12AX7二段増幅、非対称ウェーブシェイピング
+│   │   ├── tonestack.py  # 5150回路定数ベースのBass/Mid/Treble
+│   │   ├── cabinet.py    # IRコンボリューション（合成4x12）
+│   │   └── pipeline.py   # シグナルチェーン全体
+│   ├── presets/
+│   │   └── bz_lead.json  # Bzインスパイアプリセット
+│   └── main.py           # CLI（wav in → wav out）
+├── faust/                 # Phase 2: Faust DSPソース
+│   ├── ampsim.dsp        # フルパイプライン
+│   ├── preamp.dsp        # プリアンプ
+│   ├── tonestack.dsp     # トーンスタック
+│   ├── cabinet.dsp       # キャビネットシミュレーター
+│   └── Makefile          # Faust → C++ 生成
+├── cpp/
+│   └── generated/        # Faust自動生成C++（gitignore対象）
+├── ir/                    # キャビネットIRファイル（gitignore対象）
+├── samples/               # テスト用ドライ/リファレンス音源（gitignore対象）
+├── tests/
+│   └── test_pipeline.py
+└── requirements.txt
+```
+
+## Phase 2: Faust実装
+
+DSPコアを [Faust](https://faust.grame.fr/) で書き直し、C++を自動生成する。
+
+```bash
+# Faustのインストール（macOS）
+brew install faust
+
+# Faustのインストール（Linux）
+# https://faust.grame.fr/downloads/ からバイナリをダウンロード
+
+# C++ヘッダーを生成
+cd faust && make
+
+# 生成されたファイル
+# cpp/generated/preamp.hpp
+# cpp/generated/tonestack.hpp
+# cpp/generated/cabinet.hpp
+# cpp/generated/ampsim.hpp
+```
+
+詳細は [`faust/README.md`](faust/README.md) を参照。
+
+## ロードマップ
+
+- [x] Phase 1: Pythonプロトタイプ — 音色方向の確認
+- [ ] Phase 2: FaustでDSPコアを書き直す
+- [ ] Phase 2: Faust→C++自動生成の検証
+- [ ] Phase 3: JUCEラッパー → VST3 / AUプラグイン
+- [ ] Phase 3: コード署名と配布パイプライン
+- [ ] Phase 4: 2ノブUIの設計
+- [ ] Phase 4: プリセットブラウザ実装

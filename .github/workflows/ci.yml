@@ -26,3 +26,22 @@ jobs:
 
       - name: Run tests
         run: pytest tests/ -v
+
+  faust-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Faust
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y faust || echo "Faust not available in apt, skipping"
+
+      - name: Validate Faust DSP files
+        run: |
+          if command -v faust &> /dev/null; then
+            echo "Faust $(faust --version 2>&1 | head -1)"
+            cd faust && make check
+          else
+            echo "Faust not installed — skipping DSP validation"
+          fi
