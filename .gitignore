@@ -17,6 +17,9 @@ samples/*.mp3
 # Faust generated C++ — checked in so JUCE build works without Faust installed
 # cpp/generated/
 
+# CMake build directory
+build/
+
 # macOS
 .DS_Store
 
