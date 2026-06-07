@@ -14,8 +14,8 @@ samples/*.wav
 samples/*.WAV
 samples/*.mp3
 
-# Faust generated C++
-cpp/generated/
+# Faust generated C++ — checked in so JUCE build works without Faust installed
+# cpp/generated/
 
 # macOS
 .DS_Store
