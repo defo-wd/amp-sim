@@ -1,0 +1,18 @@
+{
+  "_name": "Guitarist Backing",
+  "_description": "ギタリスト提供バッキング音源の分析から逆算。偶数倍音優位(H2/H1比2.2)、2-5kHz+25dBのプレゼンス強調、クレストファクター-8.6dBの中程度圧縮。JCM800+Marshallが最も特性に近い。",
+  "_preamp": "jcm800",
+  "_tonestack": "marshall",
+  "_ir": "v30_1x12",
+  "sag": 0.25,
+  "channel": "lead",
+  "gain": 0.68,
+  "bass": 0.46,
+  "mid": 0.58,
+  "treble": 0.38,
+  "presence": 0.6,
+  "volume": 0.8,
+  "reverb": 0.2,
+  "reverb_size": 0.28,
+  "reverb_tone": 0.42
+}

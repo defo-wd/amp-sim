@@ -2,75 +2,78 @@
 
 [![CI](https://github.com/defo-wd/amp-sim/actions/workflows/ci.yml/badge.svg)](https://github.com/defo-wd/amp-sim/actions/workflows/ci.yml)
 
-5150インスパイアのギターアンプシミュレーター。
+## クイックスタート
 
-## 開発フェーズ
+```bash
+pip install -r requirements.txt
 
-| フェーズ | 内容 | 状態 |
-|---|---|---|
-| Phase 1 | Pythonプロトタイプ（音色方向の確認） | ✅ 完了 |
-| Phase 2 | FaustによるDSPコア書き直し + C++自動生成 | 🚧 進行中 |
-| Phase 3 | JUCEラッパー → VST3 / AUプラグイン | 📋 予定 |
-| Phase 4 | UI実装（2ノブモード＋プリセットブラウザ） | 📋 予定 |
+# プリセットを指定して処理
+python3 -c "
+import json, numpy as np
+from scipy.io import wavfile
+from src.core.pipeline import Pipeline
+
+sr, data = wavfile.read('samples/test_dry_riff.wav')
+data = data.astype(np.float32) / 32768.0
+
+with open('src/presets/heisei_od.json') as f:
+    preset = json.load(f)
+
+out = Pipeline(sample_rate=sr).process(data, preset)
+wavfile.write('output.wav', sr, (out * 32767).astype(np.int16))
+"
+
+# デモサンプルを一括レンダリング（全プリアンプ × 全トーンスタック）
+python3 tools/render_demo.py
+```
+
+---
 
 ## シグナルチェーン
 
 ```
-ドライギター WAV
-  → プリアンプ    (ゲインステージ、非対称ウェーブシェイピング、12AX7キャラクター)
-  → トーンスタック (Bass / Mid / Treble — 5150回路定数ベース)
-  → キャビネット  (IRコンボリューション — 合成4x12 / Vintage 30)
-  → ウェットギター WAV
+ドライギター
+  │
+  ├─[Definition EQ]  プリゲイン前の高域シェルフ — どの倍音が歪むかを決定
+  │
+  ▼
+  Preamp Model      非対称ウェーブシェイピング + 動的バイアス + 4xオーバーサンプリング
+  │
+  ├─[Clarity EQ]    ポストゲインの中域透明感調整
+  │
+  ▼
+  Tonestack Model   Bass / Mid / Treble — 各モデルで回路特性が異なる
+  │
+  ├─[Power Amp Sag] エンベロープ追従ゲイン圧縮 — アタックのブルーム感
+  │
+  ▼
+  Cabinet IR        インパルス応答コンボリューション（合成4x12）
+  │
+  ▼
+  出力
 ```
 
-## クイックスタート
+---
 
-```bash
-# 依存パッケージのインストール
-pip install -r requirements.txt
 
-# デフォルトプリセット（BZ Lead）で処理
-python -m src.main dry_guitar.wav wet_guitar.wav
+## パラメーター一覧
 
-# パラメーターを直接指定
-python -m src.main dry_guitar.wav wet_guitar.wav \
-  --gain 0.9 --mid 0.2 --presence 0.8 --channel lead
+| キー | 型 | デフォルト | 説明 |
+|------|----|-----------|------|
+| `_preamp` | string | `"5150"` | プリアンプモデル: `5150` / `jcm800` / `rectifier` / `fender` |
+| `_tonestack` | string | `"5150"` | トーンスタックモデル: `5150` / `marshall` / `fender` / `kemper` |
+| `channel` | string | `"lead"` | チャンネル: `lead` / `clean` |
+| `gain` | 0.0–1.0 | 0.8 | プリアンプゲイン（歪みの量） |
+| `bass` | 0.0–1.0 | 0.5 | 低域（モデルにより周波数・特性が異なる） |
+| `mid` | 0.0–1.0 | 0.4 | 中域（Marshallは0.5以下でスクープ専用） |
+| `treble` | 0.0–1.0 | 0.6 | 高域 |
+| `presence` | 0.0–1.0 | 0.5 | プリアンプ後段の高域シェルフ |
+| `definition` | 0.0–1.0 | 0.5 | プリゲイン前の高域シェルフ（ビンテージ↔モダン） |
+| `clarity` | 0.0–1.0 | 0.0 | ポストゲインの700 Hz中域透明感調整 |
+| `sag` | 0.0–1.0 | 0.0 | パワーアンプ電源サグ（0=タイト、高=ブルーム） |
+| `volume` | 0.0–1.0 | 0.8 | 最終出力レベル |
 
-# 実キャビネットIRを使用
-python -m src.main dry_guitar.wav wet_guitar.wav \
-  --ir ir/your_cabinet.wav
-
-# テスト実行
-pytest tests/
-```
-
-## プリセット
-
-| ファイル | 説明 |
-|---|---|
-| `src/presets/bz_lead.json` | B'z / 松本インスパイアのリードトーン — ハイゲイン、スクープドミッド、プレゼンス強め |
-
-### プリセットパラメーター
-
-| キー | 範囲 | 説明 |
-|---|---|---|
-| `channel` | `lead` / `clean` | アンプチャンネル |
-| `gain` | 0.0 – 1.0 | プリアンプゲイン |
-| `bass` | 0.0 – 1.0 | ローシェルフ（100 Hz） |
-| `mid` | 0.0 – 1.0 | ピーキングEQ（500 Hz、5150はノーン位置でスクープ） |
-| `treble` | 0.0 – 1.0 | ハイシェルフ（3 kHz） |
-| `presence` | 0.0 – 1.0 | ハイシェルフ（4 kHz、プリアンプ後段） |
-| `volume` | 0.0 – 1.0 | 出力レベル |
-
-## キャビネットIRの使い方
-
-44.1 kHz のモノ/ステレオ WAV ファイルを `ir/` ディレクトリに置き、`--ir` で指定：
-
-```bash
-python -m src.main input.wav output.wav --ir ir/my_cab.wav
-```
-
-無料IRパック: Celestion Plus、OwnHammer、LRS Free Pack
+---
 
 ## ディレクトリ構成
 
@@ -78,86 +81,83 @@ python -m src.main input.wav output.wav --ir ir/my_cab.wav
 amp-sim/
 ├── src/
 │   ├── core/
-│   │   ├── preamp.py     # 12AX7二段増幅、非対称ウェーブシェイピング
-│   │   ├── tonestack.py  # 5150回路定数ベースのBass/Mid/Treble
-│   │   ├── cabinet.py    # IRコンボリューション（合成4x12）
-│   │   └── pipeline.py   # シグナルチェーン全体
+│   │   ├── preamps/
+│   │   │   ├── base.py             # 過負荷サンプリング・動的バイアス・非対称クリップ
+│   │   │   ├── preamp_5150.py
+│   │   │   ├── preamp_jcm800.py
+│   │   │   ├── preamp_rectifier.py
+│   │   │   └── preamp_fender.py
+│   │   ├── tonestacks/
+│   │   │   ├── base.py             # IIRフィルタヘルパー
+│   │   │   ├── tonestack_5150.py
+│   │   │   ├── tonestack_marshall.py
+│   │   │   ├── tonestack_fender.py
+│   │   │   └── tonestack_kemper.py # 7 kHz Treble shelf, RBJ filter
+│   │   ├── cabinet.py              # IRコンボリューション
+│   │   └── pipeline.py             # シグナルチェーン全体（definition/clarity/sag含む）
 │   ├── presets/
-│   │   └── bz_lead.json  # Bzインスパイアプリセット
-│   └── main.py           # CLI（wav in → wav out）
-├── faust/                 # Phase 2: Faust DSPソース
-│   ├── ampsim.dsp        # フルパイプライン
-│   ├── preamp.dsp        # プリアンプ
-│   ├── tonestack.dsp     # トーンスタック
-│   ├── cabinet.dsp       # キャビネットシミュレーター
-│   └── Makefile          # Faust → C++ 生成
+│   │   ├── heisei_od.json
+│   │   ├── modern_dist.json
+│   │   ├── clear_clean.json
+│   │   ├── bz_lead.json
+│   │   └── 164_ao_lead.json
+│   └── main.py
 ├── cpp/
-│   └── generated/        # Faust自動生成C++（gitignore対象）
-├── ir/                    # キャビネットIRファイル（gitignore対象）
-├── samples/               # テスト用ドライ/リファレンス音源（gitignore対象）
+│   ├── dsp/                        # JUCE DSPクラス (AmpChain, Preamp*, Tonestack*, Cabinet)
+│   └── plugin/                     # JUCEプラグイン (PluginProcessor/Editor)
+├── tools/
+│   └── render_demo.py              # 全モデル組み合わせのデモWAVレンダリング
+├── samples/
+│   ├── test_dry_*.wav              # テスト用ドライ音源
+│   ├── demo/                       # モデル比較サンプル（tonestack×preamp）
+│   └── presets/                    # プリセット別レンダリング結果
+├── ir/                             # キャビネットIRファイル（gitignore）
 ├── tests/
-│   └── test_pipeline.py
 └── requirements.txt
 ```
 
-## Phase 2: Faust実装
+---
 
-DSPコアを [Faust](https://faust.grame.fr/) で書き直し、C++を自動生成する。
+## キャビネットIRの差し替え
+
+44.1 kHz のモノ/ステレオ WAV を `ir/` に置いて `--ir` で指定：
 
 ```bash
-# Faustのインストール（macOS）
-brew install faust
-
-# Faustのインストール（Linux）
-# https://faust.grame.fr/downloads/ からバイナリをダウンロード
-
-# C++ヘッダーを生成
-cd faust && make
-
-# 生成されたファイル
-# cpp/generated/preamp.hpp
-# cpp/generated/tonestack.hpp
-# cpp/generated/cabinet.hpp
-# cpp/generated/ampsim.hpp
+python3 -c "
+from src.core.pipeline import Pipeline
+...
+" --ir ir/your_cab.wav
 ```
 
-詳細は [`faust/README.md`](faust/README.md) を参照。
+無料IRパック: Celestion Plus、OwnHammer、LRS Free Pack
 
-## Standalone 開発環境構築（WSL2 / Linux）
+---
 
-### システム依存パッケージ
+## C++ / VSTビルド（WSL2 / Linux）
+
+### 依存パッケージ
 
 ```bash
-# ビルドツール
-sudo apt-get install -y cmake ninja-build pkg-config
-
-# JUCE ビルド依存
-sudo apt-get install -y \
+sudo apt-get install -y cmake ninja-build pkg-config \
     libfreetype-dev libfontconfig-dev \
     libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libgl-dev \
-    libasound2-dev libjack-jackd2-dev libpulse-dev \
-    libasound2-plugins pulseaudio-utils
-
-# Faust コンパイラ（DSP 変更時のみ必要）
-sudo apt-get install -y faust
+    libasound2-dev libjack-jackd2-dev libpulse-dev
 ```
 
 ### ビルド
 
 ```bash
-cmake -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM=/usr/bin/ninja
+cmake -S . -B build -G Ninja
 ninja -C build
 ```
 
 ### Standalone 起動
 
 ```bash
-DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 ./build/AmpSim_artefacts/Standalone/AmpSim &
+DISPLAY=:0 ./build/AmpSim_artefacts/Standalone/AmpSim
 ```
 
-### WAV ループ再生でのリアルタイムテスト（WSL2 PulseAudio ルーティング）
-
-WSL2 では実オーディオインターフェースの代わりに PulseAudio 仮想デバイスを使う。
+### WSL2でのリアルタイムテスト（PulseAudio）
 
 ```bash
 # 仮想入力デバイスを作成（初回のみ）
@@ -165,41 +165,24 @@ PULSE_SERVER=unix:/mnt/wslg/runtime-dir/pulse/native \
     pactl load-module module-null-sink \
     sink_name=ampsim_input sink_properties=device.description=AmpSim_Input
 
-# デフォルト入力ソースを仮想デバイスに向ける
 PULSE_SERVER=unix:/mnt/wslg/runtime-dir/pulse/native \
     pactl set-default-source ampsim_input.monitor
 
-# WAV をループ再生して AmpSim に流し込む
-cd /path/to/amp-sim
-python3 tools/loop_player.py samples/your_dry.wav
+# WAVをループ再生してプラグインに流し込む
+python3 tools/loop_player.py samples/test_dry_riff.wav
 ```
 
-AmpSim の Audio/MIDI Settings:
-- **Input**: PulseAudio Sound Server
-- **Output**: PulseAudio Sound Server
-- **Feedback Loop**: Mute audio input ✓（チェックを入れる）
+AmpSim の Audio/MIDI Settings: Input/Output を PulseAudio に設定し、Feedback Loop → Mute audio input をオン。
 
-### DSP の変更と再ビルド
-
-```bash
-# Faust DSP を編集後、C++ を再生成
-cd faust && make
-
-# JUCE プラグインを再ビルド
-ninja -C ../build
-```
-
-### 既知の問題
-
-- WSL2 上では JACK がリアルタイムスケジューリングを取得できず segfault する（PulseAudio ルーティングを使用）
-- PulseAudio 経由でブツブツしたノイズが出る場合は Audio buffer size を 1024 以上に上げる
+---
 
 ## ロードマップ
 
-- [x] Phase 1: Pythonプロトタイプ — 音色方向の確認
-- [ ] Phase 2: FaustでDSPコアを書き直す
-- [ ] Phase 2: Faust→C++自動生成の検証
-- [ ] Phase 3: JUCEラッパー → VST3 / AUプラグイン
+- [x] Phase 1: Pythonプロトタイプ — 音色モデルの設計・検証
+- [x] Phase 1: プリアンプ4モデル / トーンスタック4モデルのモジュール化
+- [x] Phase 1: 4xオーバーサンプリング / 動的バイアス / パワーアンプサグ
+- [x] Phase 1: Definition / Clarity パラメーター追加
+- [x] Phase 2: JUCEリアルタイムVST（AmpChain C++）
+- [ ] Phase 3: DefinitionとClarityをVSTパラメーターに追加
 - [ ] Phase 3: コード署名と配布パイプライン
-- [ ] Phase 4: 2ノブUIの設計
-- [ ] Phase 4: プリセットブラウザ実装
+- [ ] Phase 4: UIデザイン（2ノブモード + プリセットブラウザ）

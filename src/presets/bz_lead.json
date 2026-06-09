@@ -2,11 +2,15 @@
   "_name": "BZ Lead",
   "_description": "B'z / Matsumoto-inspired lead tone. 5150 lead channel, high gain, scooped mids, presence cranked.",
   "_notes": "Works best with humbucker pickups. Roll back guitar volume to ~7 for clean-ish breakup.",
+  "sag": 0.2,
   "channel": "lead",
-  "gain": 0.85,
+  "gain": 0.55,
   "bass": 0.55,
-  "mid": 0.30,
+  "mid": 0.3,
   "treble": 0.65,
   "presence": 0.75,
-  "volume": 0.8
+  "volume": 0.8,
+  "reverb": 0.12,
+  "reverb_size": 0.25,
+  "reverb_tone": 0.42
 }

@@ -60,10 +60,13 @@ class Cabinet:
         if ir.ndim > 1:
             ir = ir.mean(axis=1)        # stereo → mono
         if sr != self.sample_rate:
-            # Resample naively (good enough for IR)
             ratio = self.sample_rate / sr
             new_len = int(len(ir) * ratio)
             ir = signal.resample(ir, new_len)
+        # Guitar cab IRs should be ≤300 ms; trim anything longer
+        max_samples = int(self.sample_rate * 0.30)
+        if len(ir) > max_samples:
+            ir = ir[:max_samples]
         return ir / (np.max(np.abs(ir)) + 1e-9)
 
     def _synthetic_ir(self, duration_ms: float = 80.0) -> np.ndarray:

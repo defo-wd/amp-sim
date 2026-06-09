@@ -1,0 +1,18 @@
+{
+  "_name": "164 Ao Lead",
+  "_description": "164「青」アウトロのリードギタートーン。Les Paul + JCM800系。ミッドが前に出る「泣いてるような」エモーショナルなサスティン重視の音。ボカロPの歌もの向けリードトーン。",
+  "_notes": "Les Paul（ハムバッカー）推奨。フロントPUでさらに甘みが増す。",
+  "_preamp": "jcm800",
+  "_tonestack": "marshall",
+  "sag": 0.3,
+  "channel": "lead",
+  "gain": 0.62,
+  "bass": 0.45,
+  "mid": 0.65,
+  "treble": 0.58,
+  "presence": 0.62,
+  "volume": 0.75,
+  "reverb": 0.22,
+  "reverb_size": 0.38,
+  "reverb_tone": 0.48
+}

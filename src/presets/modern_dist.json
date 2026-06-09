@@ -1,0 +1,18 @@
+{
+  "_name": "Modern Dist",
+  "_description": "ハイゲイン・スクープドミッド系。ナブナ, かいりきベア, MAXIMUM THE HORMONE系。冷たく緊張感のある現代ロック/メタル歪み。",
+  "_notes": "タイトなロウエンドが必要ならbassを0.50まで落とす。",
+  "_preamp": "rectifier",
+  "_tonestack": "5150",
+  "sag": 0.12,
+  "channel": "lead",
+  "gain": 0.72,
+  "bass": 0.57,
+  "mid": 0.38,
+  "treble": 0.58,
+  "presence": 0.52,
+  "volume": 0.79,
+  "reverb": 0.1,
+  "reverb_size": 0.22,
+  "reverb_tone": 0.38
+}

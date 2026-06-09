@@ -1,0 +1,21 @@
+{
+  "_name": "Clear Clean",
+  "_description": "煌びやかで透明感のあるクリーン。kemu, じん, ハチ, スピッツ, ヨルシカ, Aimer系。イントロや間奏のアルペジオ向け。",
+  "_notes": "コーラスやリバーブとの組み合わせで真価を発揮。",
+  "_preamp": "fender",
+  "_tonestack": "fender",
+  "sag": 0.06,
+  "channel": "clean",
+  "gain": 0.28,
+  "bass": 0.48,
+  "mid": 0.52,
+  "treble": 0.58,
+  "presence": 0.48,
+  "volume": 0.72,
+  "reverb": 0.28,
+  "reverb_size": 0.45,
+  "reverb_tone": 0.6,
+  "chorus": 0.18,
+  "chorus_rate": 0.25,
+  "chorus_depth": 0.35
+}

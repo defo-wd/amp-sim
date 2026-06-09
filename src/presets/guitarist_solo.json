@@ -1,0 +1,18 @@
+{
+  "_name": "Guitarist Solo",
+  "_description": "ギタリスト提供ソロ音源の分析から逆算。H2≈H1の完全飽和近く、80-300Hz+24.8dBの重い低域、クレストファクター-16.2dBの深い圧縮。Rectifierのハイゲインが最も近い。",
+  "_preamp": "rectifier",
+  "_tonestack": "5150",
+  "_ir": "2x12",
+  "sag": 0.18,
+  "channel": "lead",
+  "gain": 0.88,
+  "bass": 0.4,
+  "mid": 0.45,
+  "treble": 0.3,
+  "presence": 0.52,
+  "volume": 0.8,
+  "reverb": 0.18,
+  "reverb_size": 0.35,
+  "reverb_tone": 0.5
+}
