@@ -3,9 +3,9 @@
 AmpSimEditor::AmpSimEditor(AmpSimProcessor& p)
     : AudioProcessorEditor(&p), proc_(p)
 {
-    setSize(540, 200);
+    setSize(630, 200);
 
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < 7; ++i)
     {
         auto& ks = knobs_[i];
 
@@ -52,7 +52,7 @@ void AmpSimEditor::resized()
     const int labelH = 18;
     const int top = 34;
 
-    for (int i = 0; i < 6; ++i)
+    for (int i = 0; i < 7; ++i)
     {
         int x = i * knobW;
         knobs_[i].knob.setBounds(x + 4, top, knobW - 8, knobH);

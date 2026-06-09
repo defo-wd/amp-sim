@@ -123,6 +123,77 @@ cd faust && make
 
 詳細は [`faust/README.md`](faust/README.md) を参照。
 
+## Standalone 開発環境構築（WSL2 / Linux）
+
+### システム依存パッケージ
+
+```bash
+# ビルドツール
+sudo apt-get install -y cmake ninja-build pkg-config
+
+# JUCE ビルド依存
+sudo apt-get install -y \
+    libfreetype-dev libfontconfig-dev \
+    libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libgl-dev \
+    libasound2-dev libjack-jackd2-dev libpulse-dev \
+    libasound2-plugins pulseaudio-utils
+
+# Faust コンパイラ（DSP 変更時のみ必要）
+sudo apt-get install -y faust
+```
+
+### ビルド
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_MAKE_PROGRAM=/usr/bin/ninja
+ninja -C build
+```
+
+### Standalone 起動
+
+```bash
+DISPLAY=:0 WAYLAND_DISPLAY=wayland-0 ./build/AmpSim_artefacts/Standalone/AmpSim &
+```
+
+### WAV ループ再生でのリアルタイムテスト（WSL2 PulseAudio ルーティング）
+
+WSL2 では実オーディオインターフェースの代わりに PulseAudio 仮想デバイスを使う。
+
+```bash
+# 仮想入力デバイスを作成（初回のみ）
+PULSE_SERVER=unix:/mnt/wslg/runtime-dir/pulse/native \
+    pactl load-module module-null-sink \
+    sink_name=ampsim_input sink_properties=device.description=AmpSim_Input
+
+# デフォルト入力ソースを仮想デバイスに向ける
+PULSE_SERVER=unix:/mnt/wslg/runtime-dir/pulse/native \
+    pactl set-default-source ampsim_input.monitor
+
+# WAV をループ再生して AmpSim に流し込む
+cd /path/to/amp-sim
+python3 tools/loop_player.py samples/your_dry.wav
+```
+
+AmpSim の Audio/MIDI Settings:
+- **Input**: PulseAudio Sound Server
+- **Output**: PulseAudio Sound Server
+- **Feedback Loop**: Mute audio input ✓（チェックを入れる）
+
+### DSP の変更と再ビルド
+
+```bash
+# Faust DSP を編集後、C++ を再生成
+cd faust && make
+
+# JUCE プラグインを再ビルド
+ninja -C ../build
+```
+
+### 既知の問題
+
+- WSL2 上では JACK がリアルタイムスケジューリングを取得できず segfault する（PulseAudio ルーティングを使用）
+- PulseAudio 経由でブツブツしたノイズが出る場合は Audio buffer size を 1024 以上に上げる
+
 ## ロードマップ
 
 - [x] Phase 1: Pythonプロトタイプ — 音色方向の確認

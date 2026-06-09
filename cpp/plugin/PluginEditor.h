@@ -22,10 +22,10 @@ private:
         std::unique_ptr<juce::AudioProcessorValueTreeState::SliderAttachment> attachment;
     };
 
-    std::array<KnobSet, 6> knobs_;
+    std::array<KnobSet, 7> knobs_;
 
-    static constexpr std::array<const char*, 6> kParamIds  = {"gain","bass","mid","treble","presence","volume"};
-    static constexpr std::array<const char*, 6> kParamLabels = {"GAIN","BASS","MID","TREBLE","PRESENCE","VOLUME"};
+    static constexpr std::array<const char*, 7> kParamIds  = {"input_vol","gain","bass","mid","treble","presence","volume"};
+    static constexpr std::array<const char*, 7> kParamLabels = {"INPUT","GAIN","BASS","MID","TREBLE","PRESENCE","VOLUME"};
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(AmpSimEditor)
 };

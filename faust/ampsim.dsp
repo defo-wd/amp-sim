@@ -59,10 +59,10 @@ tonestack(b, m, t) =
 // Cabinet (synthetic — replace with IR convolution in JUCE layer)
 // ================================================================
 cabinet =
-    _ <: fi.bandpass(4, 60,   200)  * 1.2,
-         fi.bandpass(4, 800,  3000),
-         fi.bandpass(4, 3000, 6000) * 0.3
-    :> _ : fi.lowpass(4, 6000);
+    _ <: fi.bandpass(2, 60,   200)  * 1.2,
+         fi.bandpass(2, 800,  3000),
+         fi.bandpass(2, 3000, 6000) * 0.3
+    :> _ : fi.lowpass(2, 6000);
 
 // ================================================================
 // Full signal chain
@@ -71,4 +71,5 @@ process =
     preamp(gain, presence) :
     tonestack(bass, mid, treble) :
     cabinet :
-    _ * volume;
+    _ * volume :
+    ma.tanh;

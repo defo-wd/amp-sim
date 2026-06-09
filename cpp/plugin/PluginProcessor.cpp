@@ -7,6 +7,7 @@ juce::AudioProcessorValueTreeState::ParameterLayout AmpSimProcessor::createLayou
     using Range = juce::NormalisableRange<float>;
 
     juce::AudioProcessorValueTreeState::ParameterLayout layout;
+    layout.add(std::make_unique<Param>("input_vol", "Input Vol", Range{0.f,2.f,0.01f}, 1.00f));
     layout.add(std::make_unique<Param>("gain",     "Gain",     Range{0.f,1.f,0.01f}, 0.85f));
     layout.add(std::make_unique<Param>("bass",     "Bass",     Range{0.f,1.f,0.01f}, 0.55f));
     layout.add(std::make_unique<Param>("mid",      "Mid",      Range{0.f,1.f,0.01f}, 0.30f));
@@ -46,10 +47,14 @@ void AmpSimProcessor::processBlock(juce::AudioBuffer<float>& buffer,
     if (paramMap_.volume)   *paramMap_.volume   = apvts.getRawParameterValue("volume")->load();
 
     const int numSamples = buffer.getNumSamples();
+    const float inputGain = apvts.getRawParameterValue("input_vol")->load();
 
     // Faust DSP is mono-in / mono-out; mix down input to channel 0
     for (int ch = 1; ch < buffer.getNumChannels(); ++ch)
         buffer.addFrom(0, 0, buffer, ch, 0, numSamples, 0.5f);
+
+    // Apply input gain
+    buffer.applyGain(0, 0, numSamples, inputGain);
 
     float* inputs[1]  = { buffer.getWritePointer(0) };
     float* outputs[1] = { monoBuf_.data() };

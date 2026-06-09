@@ -22,15 +22,16 @@ import("stdfaust.lib");
 // ----------------------------------------------------------------
 
 // Band 1: low body — closed-back resonance
-lowBody = fi.bandpass(4, 60, 200) * 1.2;
+// Order 2 (biquad) for float32 numerical stability
+lowBody = fi.bandpass(2, 60, 200) * 1.2;
 
 // Band 2: mid presence — speaker midrange bloom
-midPresence = fi.bandpass(4, 800, 3000);
+midPresence = fi.bandpass(2, 800, 3000);
 
 // Band 3: upper air — cone breakup (heavily attenuated)
-upperDetail = fi.bandpass(4, 3000, 6000) * 0.3;
+upperDetail = fi.bandpass(2, 3000, 6000) * 0.3;
 
 // Speaker high-frequency rolloff above 6 kHz
-highCut = fi.lowpass(4, 6000);
+highCut = fi.lowpass(2, 6000);
 
 process = _ <: lowBody, midPresence, upperDetail :> _ : highCut;
